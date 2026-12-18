@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dat Schalke-Quiz – Glück auf!</title>
+<meta name="description" content="Inoffizielles Fan-Quiz rund um den FC Schalke 04: über 250 Fragen zu Geschichte, Titeln, legendären Spielen, bitteren Stunden, Legenden und Fans.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0E2A52">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schalke-Quiz">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* Schriften lokal (SIL Open Font License), keine Daten an Dritte */
+@font-face{font-family:"Archivo";font-style:normal;font-weight:600 800;font-display:swap;src:url("fonts/archivo.woff2") format("woff2")}
+@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:400 600;font-display:swap;src:url("fonts/source-sans-3.woff2") format("woff2")}
+
+/* Farben laut Brand Book; Grubenlicht nur EIN Element pro Ansicht */
+:root{
+  --koenigsblau:#1D4F91;--nachtblau:#0E2A52;--grubenlicht:#F0A233;--eisblau:#E8EFF8;
+  --anthrazit:#1E2228;--schiefer:#5A6472;--linie:#D5DBE3;--papier:#F7F9FC;--weiss:#FFFFFF;
+  --gruen:#23704A;--gruen-hell:#E4F3EA;--rot:#B3261E;--rot-hell:#FBEAE8;
+  --head:"Archivo",Arial,sans-serif;--text:"Source Sans 3",Arial,sans-serif;--r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--papier);color:var(--anthrazit);font:17px/1.5 var(--text);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--koenigsblau);outline-offset:3px}
+a{color:var(--koenigsblau)}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0;color:var(--nachtblau)}
+[hidden]{display:none!important}
+
+/* Kopfleiste */
+.top{background:var(--nachtblau);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 18px 12px}
+.top-in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top svg{width:36px;height:36px;flex:none}
+.top .t{font-family:var(--head);font-weight:800;font-size:19px;line-height:1.1}
+.top .sub{font-size:13px;opacity:.78}
+
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:22px 18px calc(env(safe-area-inset-bottom) + 28px)}
+.lead{color:var(--schiefer);margin:8px 0 0}
+h1{font-size:30px;font-weight:800}
+h2.abschnitt{font-size:18px;font-weight:700;margin:26px 0 10px}
+
+/* Auswahl */
+.wahl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kachel{background:var(--weiss);border:2px solid var(--linie);border-radius:var(--r);padding:12px 12px 11px;text-align:left;min-height:72px;transition:border-color .15s,background .15s}
+.kachel b{display:block;font-family:var(--head);font-weight:700;font-size:16px;color:var(--nachtblau);line-height:1.2}
+.kachel span{display:block;font-size:14px;color:var(--schiefer);margin-top:3px;line-height:1.3}
+.kachel.breit{grid-column:1/-1}
+.kachel[aria-pressed="true"]{border-color:var(--koenigsblau);background:var(--eisblau)}
+.kachel[aria-pressed="true"] b::after{content:" ✓";color:var(--koenigsblau)}
+.segment{display:grid;grid-template-columns:repeat(4,1fr);background:var(--weiss);border:2px solid var(--linie);border-radius:var(--r);padding:4px;gap:4px}
+.segment button{border-radius:10px;padding:8px 4px;font-size:14px;line-height:1.2;color:var(--schiefer)}
+.segment button b{display:block;font-family:var(--head);font-size:14px;color:var(--nachtblau)}
+.segment button[aria-pressed="true"]{background:var(--koenigsblau);color:#fff}
+.segment button[aria-pressed="true"] b{color:#fff}
+.schalter{display:flex;align-items:center;gap:14px;background:var(--weiss);border:2px solid var(--linie);border-radius:var(--r);padding:12px 14px;width:100%;text-align:left;margin-top:10px}
+.schalter .knopf{flex:none;width:48px;height:28px;border-radius:14px;background:var(--linie);position:relative;transition:background .15s}
+.schalter .knopf::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.schalter[aria-checked="true"] .knopf{background:var(--koenigsblau)}
+.schalter[aria-checked="true"] .knopf::after{transform:translateX(20px)}
+.schalter b{display:block;font-family:var(--head);font-size:16px;color:var(--nachtblau)}
+.schalter span{font-size:14px;color:var(--schiefer)}
+
+.btn{display:block;width:100%;border-radius:var(--r);padding:15px 18px;font-family:var(--head);font-weight:700;font-size:18px;text-align:center;text-decoration:none}
+.btn-gold{background:var(--grubenlicht);color:var(--nachtblau);margin-top:22px;font-size:21px;font-weight:800;box-shadow:0 3px 0 #c47f1c}
+.btn-gold:active{transform:translateY(2px);box-shadow:0 1px 0 #c47f1c}
+.btn-blau{background:var(--koenigsblau);color:#fff}
+.btn-hell{background:var(--weiss);color:var(--koenigsblau);border:2px solid var(--koenigsblau)}
+.btn+.btn{margin-top:10px}
+.hinweis{font-size:14px;color:var(--schiefer);margin:8px 0 0;text-align:center}
+
+/* Bilanz */
+.karte{background:var(--weiss);border:1px solid var(--linie);border-radius:var(--r);padding:16px}
+.zahlen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:14px}
+.zahlen b{display:block;font-family:var(--head);font-size:24px;color:var(--koenigsblau);line-height:1.1}
+.zahlen span{font-size:13px;color:var(--schiefer)}
+.balken-zeile{display:grid;grid-template-columns:118px 1fr 52px;gap:10px;align-items:center;font-size:14px;margin-top:7px}
+.balken{height:8px;background:var(--eisblau);border-radius:4px;overflow:hidden}
+.balken i{display:block;height:100%;background:var(--koenigsblau);border-radius:4px}
+.balken-zeile em{font-style:normal;color:var(--schiefer);text-align:right;font-variant-numeric:tabular-nums}
+.link-knopf{color:var(--schiefer);text-decoration:underline;font-size:14px;margin-top:12px;padding:4px 0}
+
+/* Quiz */
+.quiz-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--schiefer)}
+.quiz-kopf b{color:var(--nachtblau);font-family:var(--head)}
+.zu{width:40px;height:40px;border-radius:50%;font-size:22px;line-height:1;color:var(--schiefer);margin-right:-8px}
+.fortschritt{height:6px;background:var(--eisblau);border-radius:3px;margin:10px 0 0;overflow:hidden}
+.fortschritt i{display:block;height:100%;background:var(--koenigsblau);transition:width .3s}
+.uhr{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--schiefer);font-variant-numeric:tabular-nums}
+.uhr .balken{flex:1;height:6px}
+.uhr .balken i{transition:width .1s linear}
+.uhr.knapp .balken i{background:var(--rot)}
+.uhr.knapp{color:var(--rot)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 10px}
+.chip{font-size:13px;background:var(--eisblau);color:var(--koenigsblau);border-radius:20px;padding:3px 10px;font-weight:600}
+#frage{font-size:22px;font-weight:700;line-height:1.3}
+.antworten{display:grid;gap:10px;margin-top:18px}
+.antwort{display:flex;gap:12px;align-items:center;background:var(--weiss);border:2px solid var(--linie);border-radius:var(--r);padding:13px 14px;text-align:left;font-size:17px;line-height:1.3;min-height:56px}
+.antwort .bs{flex:none;width:30px;height:30px;border-radius:50%;background:var(--eisblau);color:var(--koenigsblau);font-family:var(--head);font-weight:700;display:grid;place-items:center;font-size:15px}
+.antwort:not(:disabled):active{border-color:var(--koenigsblau)}
+.antwort:disabled{cursor:default}
+.antwort.richtig{border-color:var(--gruen);background:var(--gruen-hell)}
+.antwort.richtig .bs{background:var(--gruen);color:#fff}
+.antwort.falsch{border-color:var(--rot);background:var(--rot-hell)}
+.antwort.falsch .bs{background:var(--rot);color:#fff}
+.antwort.blass{opacity:.55}
+.rueckmeldung{margin-top:16px;border-radius:var(--r);padding:14px 16px;border-left:5px solid var(--gruen);background:var(--weiss);box-shadow:0 1px 0 var(--linie)}
+.rueckmeldung.nein{border-left-color:var(--rot)}
+.rueckmeldung h3{font-size:18px;font-weight:800}
+.rueckmeldung.ja h3{color:var(--gruen)}
+.rueckmeldung.nein h3{color:var(--rot)}
+.rueckmeldung p{margin:6px 0 0}
+.rueckmeldung .klein{font-size:14px;color:var(--schiefer);margin-top:8px}
+#weiter{margin-top:14px}
+
+/* Ergebnis */
+.ergebnis-kopf{text-align:center}
+.medaille{width:150px;height:150px;border-radius:50%;margin:16px auto 10px;border:8px solid var(--grubenlicht);background:var(--nachtblau);color:#fff;display:grid;place-content:center;text-align:center}
+.medaille b{font-family:var(--head);font-size:44px;font-weight:800;line-height:1}
+.medaille span{font-size:14px;opacity:.85}
+.urteil{font-size:19px;font-weight:600;color:var(--nachtblau);margin:6px 0 2px}
+.rekord{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:var(--koenigsblau);background:var(--eisblau);border-radius:20px;padding:3px 12px}
+details.rueckblick{margin-top:22px}
+details.rueckblick summary{font-family:var(--head);font-weight:700;color:var(--nachtblau);cursor:pointer;padding:6px 0}
+.rb-liste{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.rb-liste li{background:var(--weiss);border:1px solid var(--linie);border-left:5px solid var(--gruen);border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.35}
+.rb-liste li.nein{border-left-color:var(--rot)}
+.rb-liste li small{display:block;color:var(--schiefer);margin-top:4px}
+.knoepfe{margin-top:22px}
+
+footer{max-width:560px;margin:0 auto;padding:6px 18px calc(env(safe-area-inset-bottom) + 22px);font-size:13px;color:var(--schiefer);text-align:center;line-height:1.45}
+footer a{color:var(--schiefer)}
+.laden{text-align:center;color:var(--schiefer);padding:60px 0}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#schlaegel"/></svg>
+    <div>
+      <div class="t">Dat Schalke-Quiz</div>
+      <div class="sub">Glück auf! Fragen von 1904 bis heute</div>
+    </div>
+  </div>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="schlaegel" fill="#fff">
+      <!-- Schlägel und Eisen: altes Bergbau-Symbol -->
+      <g transform="rotate(-45 32 32)">
+        <rect x="29.8" y="13" width="4.4" height="42" rx="2"/>
+        <rect x="21" y="8" width="22" height="9" rx="2"/>
+      </g>
+      <g transform="rotate(45 32 32)">
+        <rect x="29.8" y="13" width="4.4" height="42" rx="2"/>
+        <path d="M24 8h10l11 4.5L34 17H24a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<main>
+  <div id="laden" class="laden">Fragen werden geladen …</div>
+
+  <!-- ===== Start ===== -->
+  <section id="start" hidden>
+    <h1>Glück auf, Kumpel!</h1>
+    <p class="lead">Wie gut kennze dich aus mit unserm S04? <span id="anzahl">250</span> Fragen über Geschichte, Titel, große Spiele, bittere Stunden, Legenden und Fans. Getz zeig ma’, wat du drauf hast!</p>
+
+    <h2 class="abschnitt">Wat willze spielen?</h2>
+    <div class="wahl-grid" id="kat-wahl"></div>
+
+    <h2 class="abschnitt">Wie schwer soll et sein?</h2>
+    <div class="segment" id="stufe-wahl"></div>
+
+    <button class="schalter" id="uhr-wahl" role="switch" aria-checked="false">
+      <span class="knopf" aria-hidden="true"></span>
+      <span><b>Gegen die Uhr</b><span>20 Sekunden pro Frage, Bonuspunkte für Tempo</span></span>
+    </button>
+
+    <button class="btn btn-gold" id="anpfiff">Anpfiff!</button>
+    <p class="hinweis" id="pool-hinweis"></p>
+
+    <h2 class="abschnitt">Deine Bilanz</h2>
+    <div class="karte" id="bilanz"></div>
+  </section>
+
+  <!-- ===== Quiz ===== -->
+  <section id="quiz" hidden>
+    <div class="quiz-kopf">
+      <span>Frage <b id="nr">1</b> von <b id="von">10</b> · <b id="punkte">0</b> Punkte</span>
+      <button class="zu" id="abbruch" aria-label="Runde abbrechen">×</button>
+    </div>
+    <div class="fortschritt" aria-hidden="true"><i id="fortschritt" style="width:0"></i></div>
+    <div class="uhr" id="uhr" hidden><div class="balken"><i id="uhr-balken" style="width:100%"></i></div><span id="uhr-zahl">20 s</span></div>
+    <div class="chips"><span class="chip" id="chip-kat"></span><span class="chip" id="chip-stufe"></span></div>
+    <h2 id="frage" tabindex="-1"></h2>
+    <div class="antworten" id="antworten"></div>
+    <div class="rueckmeldung" id="rueckmeldung" aria-live="polite" hidden>
+      <h3 id="rm-titel"></h3>
+      <p id="rm-text"></p>
+      <p class="klein" id="rm-klein"></p>
+    </div>
+    <button class="btn btn-blau" id="weiter" hidden>Weiter</button>
+  </section>
+
+  <!-- ===== Ergebnis ===== -->
+  <section id="ergebnis" hidden>
+    <div class="ergebnis-kopf">
+      <h1>Abpfiff!</h1>
+      <div class="medaille"><b id="e-richtig">0/10</b><span>richtig</span></div>
+      <p class="urteil" id="e-urteil"></p>
+      <p class="lead" id="e-punkte"></p>
+      <span class="rekord" id="e-rekord" hidden>Neuer Rekord für diese Spielart!</span>
+    </div>
+    <details class="rueckblick">
+      <summary>Deine Antworten nachlesen</summary>
+      <ol class="rb-liste" id="e-liste"></ol>
+    </details>
+    <div class="knoepfe">
+      <button class="btn btn-blau" id="nochmal">Nochma’ spielen</button>
+      <button class="btn btn-hell" id="teilen">Ergebnis teilen</button>
+      <button class="btn btn-hell" id="zumstart">Zurück zum Start</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Inoffizielles Fan-Projekt aus dem Pott. Kein Angebot des FC Gelsenkirchen-Schalke 04 e. V.<br>
+  Alle Angaben nach bestem Wissen geprüft, Stand: Dezember 2026.<br>
+  <a href="https://derpottinkoelle.github.io/impressum/">Impressum</a> ·
+  <a href="https://derpottinkoelle.github.io/datenschutz/#schalke-quiz">Datenschutz</a>
+</footer>
+
+<script>
+"use strict";
+const KATS=[
+  {id:"geschichte",name:"Geschichte",sub:"Von 1904 bis heute"},
+  {id:"titel",name:"Titel & Pokale",sub:"Schale, Pott und Cup"},
+  {id:"spiele",name:"Legendäre Spiele",sub:"Abende für die Ewigkeit"},
+  {id:"niederlagen",name:"Bittere Stunden",sub:"Wat wehgetan hat"},
+  {id:"legenden",name:"Legenden",sub:"Kicker, Kumpel, Kulttrainer"},
+  {id:"fans",name:"Fans & Stadion",sub:"Kurve, Kampfbahn, Arena"}
+];
+const STUFEN=[
+  {s:0,name:"Allet",sub:"gemischt"},
+  {s:1,name:"Kurve",sub:"leicht"},
+  {s:2,name:"Stammtisch",sub:"mittel"},
+  {s:3,name:"Profi",sub:"schwer"}
+];
+const STUFE_LANG={1:"Kurve · leicht",2:"Stammtisch · mittel",3:"Knappen-Profi · schwer"};
+const RUNDE=10, ZEIT=20;
+const JA=["Volltreffer, Kumpel!","Dat sitzt!","Sauber, getz bisse inne Spur!","Wie Fischer per Fallrückzieher!","Da kannze stolz drauf sein!","Jawoll, dat is’ Schalke!","Stark, Kumpel!","Richtich!"];
+const NEIN=["Dat war nix, Kumpel.","Knapp vorbei is’ auch daneben.","Ach du Schande!","Nee, lass ma’ …","Da hasse dich vertan.","Au weia!","Dat musse noch üben, woll?"];
+
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const mische=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const zufall=a=>a[Math.floor(Math.random()*a.length)];
+const katName=id=>(KATS.find(k=>k.id===id)||{name:"Querbeet"}).name;
+
+let FRAGEN=[];
+let st=Object.assign({seen:[],solved:[],best:{},rounds:0,answered:0,correct:0},load("sq-stand",{}));
+let wahl=Object.assign({kat:"mix",stufe:0,uhr:false},load("sq-wahl",{}));
+let runde=null, timer=null;
+
+function zeige(id){
+  for(const s of ["laden","start","quiz","ergebnis"]) $(s).hidden=(s!==id);
+  window.scrollTo(0,0);
+}
+
+/* ---------- Startseite ---------- */
+function baueWahl(){
+  const kw=$("kat-wahl"); kw.textContent="";
+  const opts=[{id:"mix",name:"Querbeet",sub:"10 gemischte Fragen aus allen Kategorien"}].concat(KATS);
+  for(const k of opts){
+    const b=document.createElement("button");
+    b.className="kachel"+(k.id==="mix"?" breit":"");
+    b.setAttribute("aria-pressed",String(wahl.kat===k.id));
+    const t=document.createElement("b"); t.textContent=k.name;
+    const u=document.createElement("span"); u.textContent=k.sub;
+    b.append(t,u);
+    b.onclick=()=>{wahl.kat=k.id;save("sq-wahl",wahl);baueWahl()};
+    kw.append(b);
+  }
+  const sw=$("stufe-wahl"); sw.textContent="";
+  for(const s of STUFEN){
+    const b=document.createElement("button");
+    b.setAttribute("aria-pressed",String(wahl.stufe===s.s));
+    const t=document.createElement("b"); t.textContent=s.name;
+    b.append(t,document.createTextNode(s.sub));
+    b.onclick=()=>{wahl.stufe=s.s;save("sq-wahl",wahl);baueWahl()};
+    sw.append(b);
+  }
+  $("uhr-wahl").setAttribute("aria-checked",String(!!wahl.uhr));
+  const n=pool().length;
+  const neu=pool().filter(q=>!st.seen.includes(q.id)).length;
+  $("pool-hinweis").textContent=n?`${n} Fragen in dieser Auswahl, davon ${neu} noch nie gesehen.`:"Für diese Auswahl gibt et noch keine Fragen.";
+  $("anpfiff").disabled=!n;
+}
+$("uhr-wahl").onclick=()=>{wahl.uhr=!wahl.uhr;save("sq-wahl",wahl);baueWahl()};
+
+function baueBilanz(){
+  const b=$("bilanz"); b.textContent="";
+  const z=document.createElement("div"); z.className="zahlen";
+  const quote=st.answered?Math.round(100*st.correct/st.answered)+" %":"–";
+  for(const [w,l] of [[st.rounds,"Runden"],[quote,"Trefferquote"],[`${st.solved.length}`,"Fragen geknackt"]]){
+    const d=document.createElement("div"); const x=document.createElement("b"); x.textContent=w;
+    const y=document.createElement("span"); y.textContent=l; d.append(x,y); z.append(d);
+  }
+  b.append(z);
+  const geloest=new Set(st.solved);
+  for(const k of KATS){
+    const alle=FRAGEN.filter(q=>q.kat===k.id), g=alle.filter(q=>geloest.has(q.id)).length;
+    const row=document.createElement("div"); row.className="balken-zeile";
+    const n=document.createElement("span"); n.textContent=k.name;
+    const bal=document.createElement("div"); bal.className="balken";
+    const i=document.createElement("i"); i.style.width=(alle.length?100*g/alle.length:0)+"%"; bal.append(i);
+    const e=document.createElement("em"); e.textContent=`${g}/${alle.length}`;
+    row.append(n,bal,e); b.append(row);
+  }
+  if(st.rounds){
+    const r=document.createElement("button"); r.className="link-knopf"; r.textContent="Bilanz zurücksetzen";
+    r.onclick=()=>{ if(confirm("Willze wirklich deine ganze Bilanz löschen? Dat kann man nich’ rückgängig machen.")){st={seen:[],solved:[],best:{},rounds:0,answered:0,correct:0};save("sq-stand",st);startSeite()} };
+    b.append(r);
+  }
+}
+
+function startSeite(){
+  stoppeUhr(); runde=null;
+  baueWahl(); baueBilanz(); zeige("start");
+}
+
+/* ---------- Runde ---------- */
+function pool(){return FRAGEN.filter(q=>(wahl.kat==="mix"||q.kat===wahl.kat)&&(!wahl.stufe||q.s===wahl.stufe))}
+
+function neueRunde(){
+  const p=pool(); if(!p.length) return;
+  const gesehen=new Set(st.seen);
+  const liste=mische(p.filter(q=>!gesehen.has(q.id))).concat(mische(p.filter(q=>gesehen.has(q.id)))).slice(0,RUNDE);
+  runde={fragen:mische(liste),i:0,punkte:0,richtig:0,log:[],key:`${wahl.kat}|${wahl.stufe}|${wahl.uhr?1:0}`,uhr:!!wahl.uhr};
+  if(history.state!=="quiz") history.pushState("quiz","");
+  zeige("quiz"); zeigeFrage();
+}
+
+function zeigeFrage(){
+  const q=runde.fragen[runde.i];
+  runde.offen=true;
+  runde.ordnung=mische([0,1,2,3]);
+  $("nr").textContent=runde.i+1; $("von").textContent=runde.fragen.length;
+  $("punkte").textContent=runde.punkte;
+  $("fortschritt").style.width=(100*runde.i/runde.fragen.length)+"%";
+  $("chip-kat").textContent=katName(q.kat);
+  $("chip-stufe").textContent=STUFE_LANG[q.s];
+  $("frage").textContent=q.f;
+  const box=$("antworten"); box.textContent="";
+  runde.ordnung.forEach((orig,pos)=>{
+    const b=document.createElement("button"); b.className="antwort"; b.dataset.orig=orig;
+    const bs=document.createElement("span"); bs.className="bs"; bs.textContent="ABCD"[pos];
+    const t=document.createElement("span"); t.textContent=q.a[orig];
+    b.append(bs,t); b.onclick=()=>antworte(orig); box.append(b);
+  });
+  $("rueckmeldung").hidden=true; $("weiter").hidden=true;
+  if(!st.seen.includes(q.id)){st.seen.push(q.id);save("sq-stand",st)}
+  $("uhr").hidden=!runde.uhr;
+  if(runde.uhr) starteUhr();
+  window.scrollTo(0,0);
+}
+
+function starteUhr(){
+  stoppeUhr();
+  const ende=Date.now()+ZEIT*1000;
+  const tick=()=>{
+    const rest=Math.max(0,ende-Date.now());
+    runde.rest=rest/1000;
+    $("uhr-balken").style.width=(100*rest/(ZEIT*1000))+"%";
+    $("uhr-zahl").textContent=Math.ceil(rest/1000)+" s";
+    $("uhr").classList.toggle("knapp",rest<5000);
+    if(rest<=0){stoppeUhr();antworte(-1)}
+  };
+  tick(); timer=setInterval(tick,100);
+}
+function stoppeUhr(){if(timer){clearInterval(timer);timer=null}}
+
+function antworte(orig){
+  if(!runde||!runde.offen) return;
+  runde.offen=false; stoppeUhr();
+  const q=runde.fragen[runde.i];
+  const ok=orig===0;
+  let pkt=0;
+  if(ok){
+    pkt=10*q.s;
+    if(runde.uhr) pkt+=Math.round((runde.rest||0)/ZEIT*10);
+    runde.punkte+=pkt; runde.richtig++;
+    if(!st.solved.includes(q.id)) st.solved.push(q.id);
+    st.correct++;
+  }
+  st.answered++; save("sq-stand",st);
+  runde.log.push({f:q.f,richtig:q.a[0],deine:orig>=0?q.a[orig]:null,ok});
+  for(const b of $("antworten").children){
+    b.disabled=true;
+    const o=+b.dataset.orig;
+    if(o===0) b.classList.add("richtig");
+    else if(o===orig) b.classList.add("falsch");
+    else b.classList.add("blass");
+  }
+  const rm=$("rueckmeldung");
+  rm.className="rueckmeldung "+(ok?"ja":"nein");
+  $("rm-titel").textContent=ok?zufall(JA):(orig<0?"Zu spät, die Zeit is’ rum!":zufall(NEIN));
+  $("rm-text").textContent=(ok?"":`Richtig wär’ gewesen: ${q.a[0]}. `)+q.info;
+  const klein=$("rm-klein"); klein.textContent="";
+  if(ok) klein.append(`+${pkt} Punkte`+(q.q?" · ":""));
+  if(q.q){
+    const a=document.createElement("a"); a.href=q.q; a.target="_blank"; a.rel="noopener noreferrer"; a.textContent="Quelle ansehen";
+    klein.append(a);
+  }
+  rm.hidden=false;
+  $("punkte").textContent=runde.punkte;
+  const w=$("weiter");
+  w.textContent=runde.i+1<runde.fragen.length?"Weiter":"Zum Ergebnis";
+  w.hidden=false;
+  setTimeout(()=>rm.scrollIntoView({behavior:"smooth",block:"nearest"}),60);
+}
+$("weiter").onclick=()=>{
+  runde.i++;
+  if(runde.i<runde.fragen.length) zeigeFrage(); else ergebnis();
+};
+$("abbruch").onclick=()=>{ if(confirm("Runde abbrechen? Die Punkte dieser Runde verfallen.")){ if(history.state==="quiz") history.back(); else startSeite(); } };
+
+function urteil(p){
+  if(p>=1) return "Hömma! Du bist ’n echter Knappen-Profi. Da zieht sogar Huub den Hut.";
+  if(p>=.8) return "Stark! Mit dir gewinnt man jede Thekenrunde auf Schalke.";
+  if(p>=.6) return "Ordentlich, Kumpel! Für ’n Stammplatz inne Nordkurve reicht dat.";
+  if(p>=.4) return "Geht so. Da muss noch ’n bisschen Maloche rein.";
+  if(p>=.2) return "Oha. Da musse wohl noch ma’ ins Schalke-Museum.";
+  return "Au weia. Dat üben wir noch, woll?";
+}
+
+function ergebnis(){
+  stoppeUhr();
+  const n=runde.fragen.length, r=runde.richtig;
+  st.rounds++;
+  const alt=st.best[runde.key]||0, rekord=runde.punkte>alt&&runde.punkte>0;
+  if(rekord) st.best[runde.key]=runde.punkte;
+  save("sq-stand",st);
+  $("e-richtig").textContent=`${r}/${n}`;
+  $("e-urteil").textContent=urteil(r/n);
+  $("e-punkte").textContent=`${runde.punkte} Punkte`+(alt&&!rekord?` · dein Rekord in dieser Spielart: ${alt}`:"");
+  $("e-rekord").hidden=!(rekord&&alt);
+  const l=$("e-liste"); l.textContent="";
+  for(const e of runde.log){
+    const li=document.createElement("li"); if(!e.ok) li.className="nein";
+    li.append((e.ok?"✓ ":"✗ ")+e.f);
+    const s=document.createElement("small");
+    s.textContent=e.ok?`Richtig: ${e.richtig}`:`Richtig: ${e.richtig}`+(e.deine?` · Deine Antwort: ${e.deine}`:" · Zeit abgelaufen");
+    li.append(s); l.append(li);
+  }
+  $("fortschritt").style.width="100%";
+  zeige("ergebnis");
+}
+$("nochmal").onclick=()=>neueRunde();
+$("zumstart").onclick=()=>{ if(history.state==="quiz") history.back(); else startSeite(); };
+$("anpfiff").onclick=()=>neueRunde();
+$("teilen").onclick=async()=>{
+  const n=runde?runde.fragen.length:RUNDE, r=runde?runde.richtig:0, p=runde?runde.punkte:0;
+  const text=`Ich hab beim Schalke-Quiz ${r} von ${n} Fragen richtig, ${p} Punkte (${katName(wahl.kat)}). Getz du! Glück auf!`;
+  const url=location.href.split("#")[0];
+  try{
+    if(navigator.share){await navigator.share({title:"Dat Schalke-Quiz",text,url});return}
+    await navigator.clipboard.writeText(text+" "+url);
+    $("teilen").textContent="In die Zwischenablage kopiert ✓";
+    setTimeout(()=>$("teilen").textContent="Ergebnis teilen",2500);
+  }catch(e){}
+};
+window.addEventListener("popstate",()=>{ if(!$("start").hidden) return; startSeite(); });
+
+/* ---------- Laden ---------- */
+fetch("fragen.json",{cache:"no-cache"}).then(r=>{if(!r.ok) throw 0; return r.json()}).then(d=>{
+  FRAGEN=d.filter(q=>q&&q.id&&q.f&&Array.isArray(q.a)&&q.a.length===4);
+  $("anzahl").textContent=FRAGEN.length;
+  startSeite();
+}).catch(()=>{ $("laden").textContent="Die Fragen konnten nich’ geladen werden. Check ma’ deine Verbindung und lad die Seite neu."; });
+
+if("serviceWorker" in navigator && location.protocol==="https:"){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
